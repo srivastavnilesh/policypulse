@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>PolicyPulse — Operations Dashboard</title>
+<style>
+  :root { --ink:#0b1220; --ink2:#1f2937; --brand:#2563eb; --good:#16a34a; --bad:#dc2626; --warn:#d97706; --bg:#f8fafc; --card:#fff; }
+  * { box-sizing:border-box; } body { margin:0; font-family:system-ui,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:var(--ink); color:#fff; padding:18px 28px; }
+  header h1 { margin:0; font-size:20px; font-weight:600; letter-spacing:.3px; }
+  header .sub { font-size:12px; color:#94a3b8; margin-top:4px; }
+  main { padding:22px 28px; display:grid; gap:18px; grid-template-columns:1fr 1fr; }
+  .card { background:var(--card); border:1px solid #e2e8f0; border-radius:10px; padding:18px; }
+  .card h2 { margin:0 0 12px; font-size:14px; text-transform:uppercase; letter-spacing:.8px; color:#475569; }
+  .kpi { display:flex; gap:18px; margin-bottom:12px; }
+  .kpi .box { flex:1; padding:10px 12px; background:#f1f5f9; border-radius:6px; }
+  .kpi .box b { display:block; font-size:22px; color:var(--ink2); } .kpi .box span { font-size:11px; color:#64748b; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { padding:8px 10px; border-bottom:1px solid #e2e8f0; text-align:left; }
+  th { font-size:11px; text-transform:uppercase; color:#64748b; background:#f8fafc; }
+  .pill { display:inline-block; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:600; }
+  .pill.good { background:#dcfce7; color:var(--good); }
+  .pill.bad { background:#fee2e2; color:var(--bad); }
+  .pill.warn { background:#fef3c7; color:var(--warn); }
+  form.quote { display:grid; grid-template-columns:repeat(4, 1fr) auto; gap:8px; }
+  form.quote input, form.quote select, form.quote button { padding:8px 10px; border:1px solid #cbd5e1; border-radius:6px; font-size:13px; }
+  form.quote button { background:var(--brand); color:#fff; border:none; cursor:pointer; font-weight:600; }
+  .quote-result { margin-top:12px; padding:10px 12px; background:#eff6ff; border-radius:6px; font-size:14px; }
+  .full { grid-column:1 / -1; }
+</style>
+</head>
+<body>
+<header>
+  <h1>PolicyPulse — Operations Dashboard</h1>
+  <div class="sub">Life insurance policy & claims operations · Node.js BFF → Spring Boot core → PostgreSQL</div>
+</header>
+
+<main>
+  <section class="card">
+    <h2>Portfolio KPIs</h2>
+    <div class="kpi" id="kpis"></div>
+  </section>
+
+  <section class="card">
+    <h2>Premium Calculator (PL/SQL)</h2>
+    <form class="quote" id="quoteForm">
+      <select name="planType"><option>TERM</option><option>ENDOWMENT</option><option>ULIP</option></select>
+      <input type="number" name="age" value="35" min="18" max="60">
+      <input type="number" name="sumAssured" value="1000000" step="50000">
+      <input type="number" name="termYears" value="20" min="5" max="35">
+      <button type="submit">Calculate</button>
+    </form>
+    <div class="quote-result" id="quoteResult">Enter details and click Calculate.</div>
+  </section>
+
+  <section class="card full">
+    <h2>Claims Triage (live view)</h2>
+    <table id="triageTable">
+      <thead><tr><th>Claim</th><th>Policy</th><th>Holder</th><th>Type</th><th>Severity</th><th>Status</th><th>Age (hrs)</th><th>SLA Risk</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="card full">
+    <h2>All Policies</h2>
+    <table id="policiesTable">
+      <thead><tr><th>Number</th><th>Holder</th><th>Plan</th><th>Sum Assured</th><th>Premium</th><th>Term</th><th>Status</th></tr></thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+
+<script>
+const fmt = n => new Intl.NumberFormat('en-IN', { style:'currency', currency:'INR', maximumFractionDigits:0 }).format(n);
+const pill = (t, c) => `<span class="pill ${c}">${t}</span>`;
+
+async function loadKpis() {
+  const [policies, triage] = await Promise.all([
+    fetch('/api/policies').then(r=>r.json()),
+    fetch('/api/claims/triage').then(r=>r.json()),
+  ]);
+  const active = policies.filter(p => p.status === 'ACTIVE').length;
+  const atRisk = triage.filter(t => t.severity >= 4).length;
+  const sumAssured = policies.reduce((a,p) => a + Number(p.sumAssured), 0);
+  document.getElementById('kpis').innerHTML = `
+    <div class="box"><b>${policies.length}</b><span>Total Policies</span></div>
+    <div class="box"><b>${active}</b><span>Active</span></div>
+    <div class="box"><b>${triage.length}</b><span>Open Claims</span></div>
+    <div class="box"><b style="color:${atRisk? 'var(--bad)':'var(--good)'}">${atRisk}</b><span>High-severity</span></div>
+    <div class="box"><b>${fmt(sumAssured)}</b><span>Total Sum Assured</span></div>`;
+  document.querySelector('#triageTable tbody').innerHTML = triage.map(t => `
+    <tr><td>${t.claim_id}</td><td>${t.policy_number}</td><td>${t.holder_name}</td>
+        <td>${t.claim_type}</td>
+        <td>${t.severity}</td>
+        <td>${pill(t.status, t.status==='SETTLED'?'good':t.status==='REJECTED'?'bad':'warn')}</td>
+        <td>${t.age_hours}</td>
+        <td>${t.sla_at_risk ? pill('AT RISK','bad') : '—'}</td></tr>`).join('');
+  document.querySelector('#policiesTable tbody').innerHTML = policies.map(p => `
+    <tr><td>${p.policyNumber}</td><td>${p.holderName}</td><td>${p.planType}</td>
+        <td>${fmt(p.sumAssured)}</td><td>${fmt(p.annualPremium)}</td>
+        <td>${p.termYears}y</td>
+        <td>${pill(p.status, p.status==='ACTIVE'?'good':p.status==='LAPSED'?'bad':'warn')}</td></tr>`).join('');
+}
+
+document.getElementById('quoteForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target;
+  const url = `/api/policies/quote?planType=${f.planType.value}&age=${f.age.value}&sumAssured=${f.sumAssured.value}&termYears=${f.termYears.value}`;
+  const r = await fetch(url).then(x=>x.json());
+  document.getElementById('quoteResult').innerHTML =
+    `Annual premium for <b>${r.plan_type}</b> (age ${r.age}, ${fmt(r.sum_assured)}, ${r.term_years}y) = <b style="color:var(--brand)">${fmt(r.annual_premium)}</b>`;
+});
+
+loadKpis();
+</script>
+</body>
+</html>
