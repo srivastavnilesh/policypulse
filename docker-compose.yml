@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: policypulse_db
+    environment:
+      POSTGRES_USER: policypulse
+      POSTGRES_PASSWORD: policypulse_local
+      POSTGRES_DB: policypulse
+    ports: ["5435:5432"]
+    volumes:
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+      - pp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U policypulse"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  backend:
+    image: policypulse-backend:latest
+    container_name: policypulse_backend
+    ports: ["8081:8080"]
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/policypulse
+      SPRING_DATASOURCE_USERNAME: policypulse
+      SPRING_DATASOURCE_PASSWORD: policypulse_local
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pp_pgdata:
