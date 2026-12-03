@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: policypulse_db
+    environment:
+      POSTGRES_USER: policypulse
+      POSTGRES_PASSWORD: policypulse_local
+      POSTGRES_DB: policypulse
+    ports: ["5435:5432"]
+    volumes:
+      - ./init:/docker-entrypoint-initdb.d:ro
+      - pp_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U policypulse -d policypulse"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+volumes:
+  pp_pgdata:
