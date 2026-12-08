@@ -12,40 +12,8 @@
 
 ---
 
-## 🏗️ Interactive Architecture
 
-*Hover over the diagram to see the data flow from the multi-framework frontend down to the database.*
-
-```mermaid
-graph TD
-    subgraph Frontend ["Frontend (HTML/CSS/JS)"]
-        A[Vanilla JS]
-        B[React Component]
-        C[AngularJS Legacy]
-    end
-
-    subgraph BFF ["Backend for Frontend"]
-        D[Node.js Express Server]
-    end
-
-    subgraph Core ["Core Business Logic"]
-        E[Spring Boot REST API]
-        F[Design Patterns & Data Structures]
-    end
-
-    subgraph Data ["Data Layer"]
-        G[(PostgreSQL / PL/SQL)]
-    end
-
-    A & B & C -->|HTTP Requests| D
-    D -->|Proxy /api/*| E
-    E --> F
-    E -->|JDBC / JPA| G
-```
-
----
-
-## 🎯 ICICI DevOps JD Skill Mapping
+## 🎯 DevOps JD Skill Mapping
 
 | JD Requirement | Implementation in PolicyPulse | File Location |
 | :--- | :--- | :--- |
@@ -169,7 +137,7 @@ policypulse/
 
 ---
 
-**Built by [Your Name]** 
+**Built by Nilesh Srivastav** 
 *Demonstrating full lifecycle ownership: Requirements, Design, Development, Testing, and Deployment.*
 ```
 
@@ -178,3 +146,38 @@ policypulse/
 2. **The JD Mapping Table:** The hiring manager doesn't have to guess if you know AngularJS or PL/SQL. It's mapped directly to their file structure.
 3. **The Collapsible Sections (`<details>`):** This makes the README "interactive". It keeps the page clean, but proves you actually wrote the complex Java and SQL code without making the README 10 pages long.
 4. **The "Strangler Fig" Narrative:** Mentioning that React and AngularJS are unified via a BFF shows you understand *real-world enterprise migration*, which is exactly what a DevOps/Management Trainee does at a giant like ICICI.
+
+
+
+## 🏗️ Interactive Architecture
+
+*Hover over the diagram to see the data flow from the multi-framework frontend down to the database.*
+
+```mermaid
+graph TD
+    subgraph Frontend ["Frontend (HTML/CSS/JS)"]
+        A[Vanilla JS]
+        B[React Component]
+        C[AngularJS Legacy]
+    end
+
+    subgraph BFF ["Backend for Frontend"]
+        D[Node.js Express Server]
+    end
+
+    subgraph Core ["Core Business Logic"]
+        E[Spring Boot REST API]
+        F[Design Patterns & Data Structures]
+    end
+
+    subgraph Data ["Data Layer"]
+        G[(PostgreSQL / PL/SQL)]
+    end
+
+    A & B & C -->|HTTP Requests| D
+    D -->|Proxy /api/*| E
+    E --> F
+    E -->|JDBC / JPA| G
+```
+
+---
