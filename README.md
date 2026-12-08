@@ -1,14 +1,3 @@
-Here is a highly professional, "interactive" README designed specifically to make a recruiter or hiring manager at ICICI instantly see that you match 100% of their JD. 
-
-It uses **GitHub-native interactive features** like Mermaid diagrams, collapsible code sections, and a direct JD-mapping table.
-
-### How to use this:
-1. Create a file named `README.md` in the root of your `policypulse` folder.
-2. Copy and paste the exact block below into it.
-3. Commit and push.
-
-***
-
 ```markdown
 # PolicyPulse: Full-Stack Life Insurance Operations Platform
 
