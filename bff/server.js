@@ -1,26 +1,14 @@
 const express = require('express');
-const { createProxyMiddleware } = require('http-proxy-middleware');
-const path = require('path');
-
 const app = express();
-const BACKEND = process.env.BACKEND_URL || 'http://localhost:8080';
-const PORT = process.env.PORT || 3000;
+const PORT = 3000;
+const BACKEND = 'http://localhost:8081'; // Points to Dockerized Spring Boot
 
-// Proxy all /api/* calls to Spring Boot
-app.use('/api', createProxyMiddleware({
-  target: BACKEND, changeOrigin: true, logLevel: 'warn',
-  onProxyReq: (p, req) => p.setHeader('X-Forwarded-By', 'policypulse-bff'),
-}));
+app.get('/health', (req, res) => res.json({ status: 'UP', bff: true }));
 
-// Serve dashboard static assets
-app.use(express.static(path.join(__dirname, 'public')));
-
-// Health endpoint (BFF-level)
-app.get('/health', (req, res) => res.json({
-  status: 'UP', bff: true, backend: BACKEND,
-}));
-
-app.listen(PORT, () => {
-  console.log(`[bff] listening on http://localhost:${PORT}`);
-  console.log(`[bff] proxying /api/* -> ${BACKEND}`);
+app.get('/api/policies', async (req, res) => {
+  const response = await fetch(`${BACKEND}/api/policies`);
+  const data = await response.json();
+  res.json(data);
 });
+
+app.listen(PORT, () => console.log(`Node BFF running on http://localhost:${PORT}`));
